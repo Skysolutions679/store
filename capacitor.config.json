@@ -1,0 +1,9 @@
+{
+  "appId": "com.otarafiles.app",
+  "appName": "OtaraFiles",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "otarafiles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first inventory management dashboard with a self-hosted sync API",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python server.py",
+    "start:api": "npm --prefix backend start",
+    "build:web": "node scripts/build-web.js",
+    "cap:sync": "npm run build:web && npx cap sync",
+    "cap:add:android": "npm run build:web && npx cap add android",
+    "cap:add:ios": "npm run build:web && npx cap add ios",
+    "check": "node --check app.js && node --check data.js && node --check dashboard.js && node --check inventory.js && node --check add-item.js && node --check analytics.js && node --check reports.js && node --check scripts/build-web.js && node --check backend/src/server.js"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.3"
+  }
+}

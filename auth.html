@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OtaraFiles — Sign In</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="config.js"></script>
+    <style>
+      body {
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .auth-card {
+        width: min(420px, 92vw);
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+      .auth-title {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+      .field-group {
+        margin-bottom: 12px;
+      }
+      .field-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg3);
+        color: var(--text);
+      }
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+        border: none;
+        margin-top: 8px;
+      }
+      .auth-link {
+        margin-top: 12px;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .auth-alert {
+        display: none;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        border: 1px solid transparent;
+      }
+      .auth-alert.show {
+        display: block;
+      }
+      .auth-alert.error {
+        background: rgba(240, 96, 144, 0.14);
+        border-color: rgba(240, 96, 144, 0.35);
+        color: #ffb3c9;
+      }
+      .auth-alert.success {
+        background: rgba(200, 240, 96, 0.14);
+        border-color: rgba(200, 240, 96, 0.35);
+        color: #dff8a1;
+      }
+      .hidden {
+        display: none;
+      }
+      @media (max-width: 560px) {
+        .auth-card {
+          padding: 18px;
+        }
+        .auth-footer {
+          width: 100%;
+          background: transparent;
+          border: 0;
+          margin-top: 12px;
+        }
+        .auth-title {
+          font-size: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-card">
+      <h1 class="auth-title" id="auth-title">Sign in</h1>
+      <p class="page-sub">Secure access for your inventory workspace</p>
+      <div class="auth-alert" id="auth-alert"></div>
+      <div class="field-group">
+        <label class="field-label">Email</label>
+        <input
+          id="auth-email"
+          class="field-input"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          name="email"
+          placeholder="you@example.com"
+        />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input
+          id="auth-password"
+          class="field-input"
+          type="password"
+          autocomplete="current-password"
+          name="password"
+          placeholder="Enter your password"
+        />
+      </div>
+      <div id="auth-name-wrap" class="field-group hidden">
+        <label class="field-label">Name</label>
+        <input
+          id="auth-name"
+          class="field-input"
+          type="text"
+          autocomplete="name"
+          name="name"
+          placeholder="Your full name"
+        />
+      </div>
+      <button class="btn-primary" onclick="submitAuth()" id="auth-submit">
+        Sign in
+      </button>
+      <div class="auth-link" onclick="toggleMode()" id="auth-toggle">
+        Create an account
+      </div>
+    </div>
+    <footer class="page-footer auth-footer">
+      Need help?
+      <a href="mailto:skypro1@atomicmail.io">skypro1@atomicmail.io</a>
+      <span aria-hidden="true">·</span>
+      <a href="tel:+254705995775">+254 705 995 775</a>
+    </footer>
+    <script>
+      let isRegister = false;
+      const alertEl = document.getElementById("auth-alert");
+      const apiBase =
+        window.OTARAFILES_API_BASE ||
+        (location.hostname === "localhost" && location.port === "8000"
+          ? "http://localhost:4000/api"
+          : "/api");
+
+      function showAlert(message, type = "error") {
+        if (!alertEl) return;
+        alertEl.textContent = message;
+        alertEl.className = `auth-alert show ${type}`;
+      }
+
+      function clearAlert() {
+        if (!alertEl) return;
+        alertEl.textContent = "";
+        alertEl.className = "auth-alert";
+      }
+
+      function toggleMode() {
+        isRegister = !isRegister;
+        document.getElementById("auth-title").textContent = isRegister
+          ? "Create account"
+          : "Sign in";
+        document.getElementById("auth-submit").textContent = isRegister
+          ? "Create account"
+          : "Sign in";
+        document.getElementById("auth-toggle").textContent = isRegister
+          ? "Already have an account?"
+          : "Create an account";
+        document
+          .getElementById("auth-name-wrap")
+          .classList.toggle("hidden", !isRegister);
+        clearAlert();
+      }
+
+      async function submitAuth() {
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-password").value;
+        const name = document.getElementById("auth-name").value.trim();
+
+        if (
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+          !password ||
+          (isRegister && (!name || password.length < 10))
+        ) {
+          showAlert(
+            isRegister
+              ? "Enter a valid email, your name, and a password of at least 10 characters."
+              : "Enter a valid email and password.",
+            "error",
+          );
+          return;
+        }
+
+        const endpoint = `${apiBase}/auth/${isRegister ? "register" : "login"}`;
+        const payload = isRegister
+          ? { email, password, name }
+          : { email, password };
+
+        let serverUnavailable = false;
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data?.token) {
+            localStorage.setItem("otarafiles_token", data.token);
+            localStorage.setItem("otarafiles_user", JSON.stringify(data.user));
+            showAlert("Signed in successfully.", "success");
+            window.setTimeout(() => {
+              window.location.href = "index.html";
+            }, 400);
+            return;
+          }
+          showAlert(
+            data?.error || "Authentication failed. Please try again.",
+            "error",
+          );
+          return;
+        } catch {
+          showAlert(
+            "Offline mode enabled. You can continue using the app locally.",
+            "success",
+          );
+          serverUnavailable = true;
+        }
+
+        if (!serverUnavailable) return;
+        const fallbackUser = {
+          id: "local-user",
+          name: isRegister ? name || email.split("@")[0] : email.split("@")[0],
+          email,
+          role: "user",
+        };
+        localStorage.setItem("otarafiles_token", `local-${Date.now()}`);
+        localStorage.setItem("otarafiles_user", JSON.stringify(fallbackUser));
+        window.setTimeout(() => {
+          window.location.href = "index.html";
+        }, 400);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem("otarafiles_token");
+        if (token) window.location.href = "index.html";
+      });
+    </script>
+  </body>
+</html>

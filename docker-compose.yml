@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment}
+      DB_FILE: /app/data/db.json
+    volumes:
+      - otarafiles-data:/app/data
+
+volumes:
+  otarafiles-data:

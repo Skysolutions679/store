@@ -1,0 +1,19 @@
+{
+  "name": "OtaraFiles",
+  "short_name": "OtaraFiles",
+  "description": "Inventory management and shelf intelligence for OtaraFiles",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

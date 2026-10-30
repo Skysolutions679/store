@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e0f11" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="OtaraFiles" />
+    <title>OtaraFiles — Analytics</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">OF</div>
+        <div class="brand-text">
+          <span class="brand-name">OtaraFiles</span
+          ><span class="brand-tagline">Shelf Intelligence</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+          >Dashboard</a
+        >
+        <a href="inventory.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" /></svg
+          >Inventory</a
+        >
+        <a href="add-item.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" /></svg
+          >Add Item</a
+        >
+        <a href="analytics.html" class="nav-item active"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" /></svg
+          >Analytics</a
+        >
+        <a href="reports.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            />
+            <polyline points="14 2 14 8 20 8" /></svg
+          >Reports</a
+        >
+      </nav>
+      <div class="sidebar-footer-info">
+        <div class="user-badge">
+          <div class="user-avatar">OF</div>
+          <div class="user-details">
+            <span class="user-name">Workspace user</span
+            ><span class="user-role">Member</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="page-breadcrumb">
+            <span class="breadcrumb-root">OtaraFiles</span
+            ><span class="breadcrumb-sep">/</span
+            ><span class="breadcrumb-current">Analytics</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-date" id="topbar-date"></div>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="page-hero">
+          <div>
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-sub">Deep insights into your inventory portfolio.</p>
+          </div>
+        </div>
+
+        <!-- SUMMARY STATS -->
+        <section class="kpi-grid">
+          <div class="kpi-card" style="--accent: #c8f060">
+            <div class="kpi-label">Total Items</div>
+            <div class="kpi-value" id="a-total">0</div>
+          </div>
+          <div class="kpi-card" style="--accent: #60c8f0">
+            <div class="kpi-label">Appreciated Items</div>
+            <div class="kpi-value" id="a-up">0</div>
+          </div>
+          <div class="kpi-card" style="--accent: #f0c860">
+            <div class="kpi-label">Depreciated Items</div>
+            <div class="kpi-value" id="a-down">0</div>
+          </div>
+          <div class="kpi-card" style="--accent: #f06090">
+            <div class="kpi-label">Net Value Change</div>
+            <div class="kpi-value" id="a-net">KSh 0</div>
+          </div>
+        </section>
+
+        <!-- CHARTS -->
+        <section class="charts-row">
+          <div class="chart-card wide">
+            <div class="chart-header">
+              <span class="chart-title">Category Value Breakdown</span>
+            </div>
+            <canvas id="catBarChart" height="120"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Condition Distribution</span>
+            </div>
+            <canvas id="conditionChart" height="200"></canvas>
+          </div>
+        </section>
+
+        <section class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Top 5 by Present Value</span>
+            </div>
+            <canvas id="top5Chart" height="200"></canvas>
+          </div>
+          <div class="chart-card wide">
+            <div class="chart-header">
+              <span class="chart-title">Depreciation Analysis</span
+              ><span class="chart-badge"
+                >Purchase Cost vs Present Value per Item</span
+              >
+            </div>
+            <canvas id="deprChart" height="120"></canvas>
+          </div>
+        </section>
+
+        <!-- TOP ITEMS TABLE -->
+        <section class="recent-section">
+          <div class="section-header">
+            <h2 class="section-title">Portfolio Summary</h2>
+          </div>
+          <div class="inv-list-view" style="display: block">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Cost</th>
+                  <th>Value</th>
+                  <th>Change %</th>
+                  <th>Condition</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-table"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        © <span class="current-year"></span> &nbsp;||&nbsp; OtaraFiles &nbsp;||&nbsp; Inventory workspace
+      </footer>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="analytics.js"></script>
+  </body>
+</html>

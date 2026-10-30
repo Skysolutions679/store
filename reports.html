@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e0f11" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="OtaraFiles" />
+    <title>OtaraFiles — Reports</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">OF</div>
+        <div class="brand-text">
+          <span class="brand-name">OtaraFiles</span
+          ><span class="brand-tagline">Shelf Intelligence</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+          >Dashboard</a
+        >
+        <a href="inventory.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            /></svg
+          >Inventory</a
+        >
+        <a href="add-item.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="16" />
+            <line x1="8" y1="12" x2="16" y2="12" /></svg
+          >Add Item</a
+        >
+        <a href="analytics.html" class="nav-item"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" /></svg
+          >Analytics</a
+        >
+        <a href="reports.html" class="nav-item active"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" /></svg
+          >Reports</a
+        >
+      </nav>
+      <div class="sidebar-footer-info">
+        <div class="user-badge">
+          <div class="user-avatar">OF</div>
+          <div class="user-details">
+            <span class="user-name">Workspace user</span
+            ><span class="user-role">Member</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="page-breadcrumb">
+            <span class="breadcrumb-root">OtaraFiles</span
+            ><span class="breadcrumb-sep">/</span
+            ><span class="breadcrumb-current">Reports</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-date" id="topbar-date"></div>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <div class="page-hero">
+          <div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-sub">Generate and export inventory reports.</p>
+          </div>
+          <button class="btn-primary" onclick="printReport()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path
+                d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+              />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print / Export PDF
+          </button>
+        </div>
+
+        <!-- REPORT OPTIONS -->
+        <div class="report-options">
+          <div class="form-card">
+            <div class="form-card-title">Report Settings</div>
+            <div class="field-row">
+              <div class="field-group" style="flex: 1">
+                <label class="field-label">Report Type</label>
+                <select
+                  id="report-type"
+                  class="field-input"
+                  onchange="generateReport()"
+                >
+                  <option value="full">Full Inventory Report</option>
+                  <option value="category">By Category</option>
+                  <option value="depreciation">Depreciation Report</option>
+                  <option value="top">Top Value Items</option>
+                </select>
+              </div>
+              <div class="field-group" style="flex: 1">
+                <label class="field-label">Filter by Category</label>
+                <select
+                  id="report-cat"
+                  class="field-input"
+                  onchange="generateReport()"
+                >
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+              <div class="field-group" style="flex: 1">
+                <label class="field-label">Sort By</label>
+                <select
+                  id="report-sort"
+                  class="field-input"
+                  onchange="generateReport()"
+                >
+                  <option value="name">Name</option>
+                  <option value="value-desc">Highest Value</option>
+                  <option value="value-asc">Lowest Value</option>
+                  <option value="date">Purchase Date</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORT OUTPUT -->
+        <div class="report-output" id="report-output">
+          <div class="report-header">
+            <div class="report-brand">
+              <div
+                class="brand-mark"
+                style="font-size: 14px; width: 36px; height: 36px"
+              >
+                OF
+              </div>
+              <div>
+                <div class="report-title-main">OtaraFiles Inventory Report</div>
+                <div class="report-meta">
+                  Generated: <span id="report-date"></span> &nbsp;|&nbsp;
+                  Account: <span id="report-account-name">Workspace user</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="report-summary-row" id="report-summary"></div>
+
+          <div class="report-section-title" id="report-section-label">
+            Full Inventory
+          </div>
+
+          <div class="report-table-wrap">
+            <table class="inv-table report-table" id="report-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Item Name</th>
+                  <th>Category</th>
+                  <th>Condition</th>
+                  <th>Purchase Date</th>
+                  <th>Purchase Cost</th>
+                  <th>Present Value</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody id="report-tbody"></tbody>
+              <tfoot id="report-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div class="report-footer-note">
+            This report was generated by OtaraFiles — Shelf Intelligence. All
+            values are estimates.
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        © <span class="current-year"></span> &nbsp;||&nbsp; OtaraFiles &nbsp;||&nbsp; Inventory workspace
+      </footer>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="reports.js"></script>
+  </body>
+</html>
