@@ -332,7 +332,24 @@ function attachGlobalInteractions() {
     logoutBtn.type = "button";
     logoutBtn.className = "btn-outline logout-btn";
     logoutBtn.textContent = "Logout";
-    logoutBtn.addEventListener("click", () => {
+    logoutBtn.addEventListener("click", async () => {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      if (token && !token.startsWith("local-")) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 3000);
+        try {
+          const response = await fetch(`${AUTH_API_BASE}/auth/logout`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          });
+          if (!response.ok) console.warn("Server session could not be revoked.");
+        } catch (error) {
+          console.warn("Server session could not be revoked.", error);
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
       localStorage.removeItem(AUTH_TOKEN_KEY);
       localStorage.removeItem(AUTH_USER_KEY);
       window.location.replace("./auth.html");

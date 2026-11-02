@@ -9,7 +9,7 @@ features as if they were already implemented.
 
 | Area | Existing state / fix in this pass | Remaining gap: screens, components, functions, endpoints, tables, validation, permissions |
 |---|---|---|
-| Access and accounts | Local sign-in/register UI; backend JWT login/register; server-side basic email/name/password checks; incorrect server credentials no longer fall through to local sign-in; API item reads/writes and SSE are scoped to the authenticated user. | Password reset, email verification, session refresh/revocation, MFA, user administration, account deletion, rate limits, stronger production auth hardening; no role/permission enforcement beyond an unused `role` claim. |
+| Access and accounts | Local sign-in/register UI; backend JWT login/register/logout; normalized email identity; persisted revocable sessions; production secret strength check; constrained JWT verification; endpoint throttles; security headers; configurable CORS; API item reads/writes and SSE are scoped to the authenticated user. | Password reset, email verification, session refresh and device management, MFA, user administration, account deletion, distributed rate-limit storage, production CSP and role/permission enforcement. |
 | Dashboard | Existing KPI cards, value/category charts, recent-item cards. | Realtime refresh, accurate stock valuation/turnover/shrinkage, alert inbox, location filters, loading skeletons, chart empty/error handling, dashboard permissions. |
 | Catalog and item CRUD | Add/edit/list/detail; IndexedDB-backed records; offline add/update/archive queue; search/category/sort; UI icon placeholder. | Products versus variants, SKU/barcode uniqueness, structured category and unit management, restore/archive screen, bulk actions, richer validation, form draft recovery, editable audit metadata. |
 | Stock and locations | Existing item quantity and free-text location only. | Location and bin screens, per-location stock balances, stock ledger, opening balances, stock-in/out/adjustment, transfers, unit-of-measure rules, negative-stock prevention, reason codes, permissions and audit entries. |
@@ -19,11 +19,11 @@ features as if they were already implemented.
 | Disposal and decluttering | Existing delete action now archives locally and asks for confirmation. | Disposal request/review/approval/log screens; damage/expiry/obsolete/return-to-supplier reasons; reviewer separation; dead-stock/slow-mover rules; bulk archive/purge policy; scheduled rules and immutable disposal log. |
 | Analytics and reports | Existing value comparison, category/condition charts and print reports. | Stock turnover, shrinkage, dead-stock aging, expiry and disposal reports; CSV/XLSX import/export; report filters, authorization, server-side pagination. |
 | Offline and synchronization | IndexedDB is the durable item store; legacy localStorage data migrates once; optimistic local cache; persisted write queue; online retry/Background Sync notification; sync status; authenticated SSE change notifications; archived records are retained. | Cross-device identity for offline-created records, durable background sync while no window is open, robust multi-tab locking, per-field conflict merge/review UI, retries/backoff and idempotency keys, attachment sync, migration/version UI, storage quota/export recovery. |
-| Backend and data | Express JWT API and JSON-file persistence; item upsert by client ID; soft archive; basic input validation; per-user item access; user-scoped authenticated SSE notifications. | Replace JSON file with PostgreSQL/SQLite migration-backed schema; transactional writes; tenant hierarchy and role authorization; rate limiting; structured logging/metrics; request IDs; idempotency; backup/restore/export endpoints and operational runbooks. |
+| Backend and data | Express JWT API; versioned SQLite schema; one-time legacy JSON import; foreign-key ownership; transactional account/session/item writes; item upsert by client ID; soft archive; per-user access; authenticated SSE notifications. | Tenant hierarchy and role authorization; stock and purchasing tables; distributed rate-limit storage; structured logging/metrics; request IDs; idempotency; backup/restore/export endpoints and operational runbooks. |
 | Files and scanning | Image input exists on the add-item form. | Binary file storage, image resizing, upload validation/virus scanning, barcode/QR camera workflow, OCR, file API and retention policy. |
 | Design system and accessibility | Dark/light/auto tokens, named font stacks with fallbacks, keyboard-operable item cards, visible sync status and focus outlines. | Licensed local Montserrat/Eras Demi/Sakana font files were not supplied; the browser therefore uses fallbacks. Full keyboard audit, screen-reader review, WCAG contrast audit, command palette, shortcuts, toast queue, skeletons and all-page error/empty states remain. |
 | Mobile and deployment | PWA manifest/service worker, Capacitor config, allowlist-only mobile web bundle, configurable API base, Docker files and several static hosting configs. | Native device permission flows, native build/test automation, push notifications, CSP/security headers, deployment smoke tests and tested upgrades. |
-| Tests and operations | JavaScript syntax check script; basic API field checks. | Unit/integration/e2e/accessibility tests, backup restore drills, CSV fixture tests, migration tests, audit retention, structured logs, monitoring and release pipeline. |
+| Tests and operations | JavaScript syntax checks; integration coverage for authentication/session revocation, SQLite import/transactions, and Cloudflare Worker routing. | Broader domain/e2e/accessibility coverage, backup restore drills, CSV fixture tests, migration upgrade matrix, audit retention, structured logs, monitoring and release pipeline. |
 
 ### Gap → fix checklist
 
@@ -36,15 +36,15 @@ features as if they were already implemented.
 - [x] Remove Supabase runtime integration and externally loaded font dependency.
 - [x] Make local dev API routing and Python SSE proxy use the actual workspace path.
 - [x] Add Capacitor build scripts and stage only public web assets outside the repository root.
-- [ ] Build normalized relational schema and versioned migrations.
+- [x] Replace JSON runtime with an initial versioned SQLite schema, transactional routes, foreign keys and legacy import.
 - [ ] Add purchasing, locations, batches, movements, transfers, sales, returns and disposal/approval modules.
 - [ ] Add bulk import/export, barcode scanning, file storage, backups, restore and export APIs.
-- [ ] Add per-user authorization, rate limits, production logging and automated tests.
+- [ ] Add role-based authorization, distributed rate limits, production logging and broader domain tests.
 
 ## 2. Architecture and folder tree
 
 **Current runtime:** static HTML/CSS/JavaScript client → IndexedDB and a
-localStorage compatibility cache → authenticated Express API → JSON file.
+localStorage compatibility cache → authenticated Express API → SQLite database.
 The service worker caches the app shell and asks open clients to flush the write
 queue. SSE is used for change notifications; inventory is not polled.
 
@@ -63,7 +63,8 @@ queue. SSE is used for change notifications; inventory is not polled.
 ├── icons/
 ├── backend/
 │   ├── src/server.js      Express auth, item API and SSE
-│   └── db.json            current development persistence (not relational)
+│   ├── src/database.js    SQLite schema and one-time JSON importer
+│   └── db.json            legacy import source; runtime uses otarafiles.sqlite
 └── README.md
 ```
 
@@ -99,11 +100,13 @@ IndexedDB database `otarafiles`:
   `itemId`, `payload`, `createdAt`.
 
 The compatibility cache uses `otarafiles_inventory`. Existing data is migrated
-from that cache if the IndexedDB item store is empty. The server currently
-persists `users` and `items` in `backend/db.json`; this is suitable only for
-development/small single-instance use, not concurrent or production workloads.
+from that cache if the IndexedDB item store is empty. The server stores `users`,
+`items` and `sessions` in `backend/otarafiles.sqlite` by default. Its versioned
+schema uses foreign keys and WAL mode; legacy records are imported once from
+`backend/db.json`, which remains unchanged. SQLite suits a persistent
+single-instance deployment, not horizontally scaled concurrent writers.
 
-### Relational target (not yet migrated)
+### Additional relational domain (not yet implemented)
 
 | Table | Core columns / purpose |
 |---|---|
@@ -211,8 +214,8 @@ implemented yet.
 
 ## 9. Build order
 
-1. Replace JSON persistence with relational migrations, tenant ownership,
-   transactions and backup/restore tests.
+1. Add tenant/role authorization, stock-domain tables and backup/restore tests
+   to the versioned SQLite schema.
 2. Add product/variant/category/SKU/barcode and location/balance models.
 3. Implement stock movement ledger, batches/expiry, transfers and audit events.
 4. Implement supplier and purchase order approval/receiving.
@@ -242,8 +245,9 @@ Open `http://localhost:8000`. Set `JWT_SECRET` to a strong secret outside local
 development. For a production web deployment, set `window.OTARAFILES_API_BASE`
 in `config.js` when the API is not same-origin. For Capacitor, set the
 `OTARAFILES_API_BASE` environment variable before building the bundle.
-The current `backend/db.json` must be backed up manually; automated backup and
-restore are not implemented.
+Back up both `backend/db.json` and the configured SQLite file before migration;
+the legacy source is retained after import. Automated backup and restore are
+not implemented.
 
 `npm run check` verifies JavaScript syntax. `npm run build:web` creates the
 allowlist-only `www/` bundle for Capacitor. Set `OTARAFILES_API_BASE` before

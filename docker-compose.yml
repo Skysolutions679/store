@@ -7,7 +7,8 @@ services:
       PORT: 4000
       NODE_ENV: production
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment}
-      DB_FILE: /app/data/db.json
+      LEGACY_DB_FILE: /app/data/db.json
+      DATABASE_FILE: /app/data/otarafiles.sqlite
     volumes:
       - otarafiles-data:/app/data
 
