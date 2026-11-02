@@ -207,7 +207,10 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
           });
-          const data = await res.json().catch(() => null);
+          const contentType = res.headers.get("content-type") || "";
+          const data = contentType.toLowerCase().includes("json")
+            ? await res.json().catch(() => null)
+            : null;
           if (res.ok && data?.token) {
             localStorage.setItem("otarafiles_token", data.token);
             localStorage.setItem("otarafiles_user", JSON.stringify(data.user));
@@ -217,8 +220,15 @@
             }, 400);
             return;
           }
+          if (!data) {
+            showAlert(
+              `The account API returned an unexpected response (HTTP ${res.status}). Check the API_ORIGIN deployment setting.`,
+              "error",
+            );
+            return;
+          }
           showAlert(
-            data?.error || "Authentication failed. Please try again.",
+            data.error || `Authentication failed (HTTP ${res.status}). Please try again.`,
             "error",
           );
           return;

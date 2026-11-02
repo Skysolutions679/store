@@ -14,7 +14,7 @@
     "cap:add:android": "npm run build:web && npx cap add android",
     "cap:add:ios": "npm run build:web && npx cap add ios",
     "test": "npm --prefix backend test && node --test test/*.test.mjs",
-    "check": "node --check app.js && node --check data.js && node --check dashboard.js && node --check inventory.js && node --check add-item.js && node --check analytics.js && node --check reports.js && node --check scripts/build-web.js && node --check backend/src/server.js"
+    "check": "node --check app.js && node --check data.js && node --check dashboard.js && node --check inventory.js && node --check add-item.js && node --check analytics.js && node --check reports.js && node --check scripts/build-web.js && node --check backend/src/server.js && node --check 'api/[...path].js'"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.3"

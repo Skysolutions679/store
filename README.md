@@ -245,6 +245,8 @@ Open `http://localhost:8000`. Set `JWT_SECRET` to a strong secret outside local
 development. For a production web deployment, set `window.OTARAFILES_API_BASE`
 in `config.js` when the API is not same-origin. For Capacitor, set the
 `OTARAFILES_API_BASE` environment variable before building the bundle.
+For Vercel, configure the `API_ORIGIN` project variable to the backend's HTTPS
+origin without an `/api` suffix; the `/api/*` serverless proxy uses that value.
 Back up both `backend/db.json` and the configured SQLite file before migration;
 the legacy source is retained after import. Automated backup and restore are
 not implemented.

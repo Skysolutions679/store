@@ -53,6 +53,8 @@ set `CORS_ORIGINS` to a comma-separated list of exact origins, for example
 `http://localhost:8000` and `http://127.0.0.1:8000` by default. Helmet security
 headers are enabled; its CSP is disabled because the current client uses inline
 scripts and styles, so a strict CSP requires moving those into external files.
+The Vercel deployment uses `API_ORIGIN` for its same-origin `/api/*` proxy; set
+it to the backend's HTTPS origin without a path.
 
 Item deletion archives instead of removing a row. `GET /api/items` includes
 archive tombstones so clients can reconcile offline state. A stale `updatedAt`
